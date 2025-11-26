@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import PropertyCard, { PropertyType } from "@/components/ui/card/PropertyCard";
+import PropertyCard from "@/components/ui/card/PropertyCard";
 
 import ImageOne from "@/public/p1.jpeg";
 import ImageTwo from "@/public/p3.jpeg";
@@ -11,6 +11,7 @@ import ImageFive from "@/public/p6.jpeg";
 import ImageSix from "@/public/p7.jpeg";
 import ImageSeven from "@/public/p8.jpeg";
 import ImageEight from "@/public/p9.jpeg";
+import { PropertyType } from "@/components/types/property";
 
 export const properties: PropertyType[] = [
   {

@@ -14,6 +14,7 @@ interface SelectInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
   Icon?: React.ReactNode;
+  label?:string
 }
 
 export default function SelectInput({
@@ -21,7 +22,8 @@ export default function SelectInput({
   value,
   onChange,
   placeholder,
-  Icon
+  Icon,
+  
 }: SelectInputProps) {
   const [open, setOpen] = React.useState(false);
 

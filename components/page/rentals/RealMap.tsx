@@ -1,46 +1,54 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L, { LatLngExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { UseFormSetValue, FieldErrors, UseFormWatch } from "react-hook-form";
 
-interface LeafletMapInputProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  register: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  setValue: (name: string, value: any) => void;
-  errors?: {
-    latitude?: { message?: string };
-    longitude?: { message?: string };
-  };
+interface FormValues {
+  latitude: number;
+  longitude: number;
+  location: string;
+  guests: string;
+  rentalType: string;
+  roomType: string;
+  bedsBaths: string;
+  rentalPrice: string;
+  checkIn: string;
+  checkOut: string;
 }
 
-delete L.Icon.Default.prototype._getIconUrl;
+interface LeafletMapInputProps {
+  setValue: UseFormSetValue<FormValues>;
+  watch: UseFormWatch<FormValues>;
+  errors?: Partial<FieldErrors<FormValues>>;
+}
 
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
-  iconUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
-  shadowUrl:
-    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
+// Leaflet default icon
+const DefaultIcon = new L.Icon({
+  iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
+  iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
+  shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
 });
 
-export default function RentalsMap({
-  register,
-  setValue,
-  errors = {},
-}: LeafletMapInputProps) {
-  const initialLat: number = Number(register?.latitude?.value) || 23.8103;
-  const initialLng: number = Number(register?.longitude?.value) || 90.4125;
+L.Marker.prototype.options.icon = DefaultIcon;
 
-  const [position, setPosition] = useState<[number, number]>([
-    initialLat,
-    initialLng,
-  ]);
+export default function RentalsMap({ setValue, watch, errors = {} }: LeafletMapInputProps) {
+  // Watch latitude & longitude
+  const watchedLat = watch("latitude") ?? 23.8103;
+  const watchedLng = watch("longitude") ?? 90.4125;
 
-  // Marker & Map Click Event
+  const [position, setPosition] = useState<[number, number]>([watchedLat, watchedLng]);
+
+  useEffect(() => {
+    setPosition([watchedLat, watchedLng]);
+  }, [watchedLat, watchedLng]);
+
   function LocationMarker() {
     useMapEvents({
       click(e) {
@@ -51,38 +59,29 @@ export default function RentalsMap({
       },
     });
 
-    return <Marker position={position as LatLngExpression} />;
+    return <Marker position={position as LatLngExpression} icon={DefaultIcon} />;
   }
 
   return (
-    <div className="">
+    <div>
       <div className="h-[300px] sm:h-[400px] md:h-[600px] lg:h-[800px] xl:h-[940px] w-full">
         <MapContainer center={position} zoom={12} className="h-full w-full">
           <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <LocationMarker />
         </MapContainer>
       </div>
-     
 
-      {/* Show Latitude / Longitude */}
-      <div className="flex gap-4 mt-2 ">
+      <div className="flex gap-4 mt-2">
         <div>
           <p className="text-sm bg-white">Latitude: {position[0].toFixed(6)}</p>
         </div>
         <div>
-          <p className="text-sm bg-white">
-            Longitude: {position[1].toFixed(6)}
-          </p>
+          <p className="text-sm bg-white">Longitude: {position[1].toFixed(6)}</p>
         </div>
       </div>
 
-      {/* Validation Errors */}
-      {errors.latitude && (
-        <p className="text-red-500 text-xs mt-1">{errors.latitude.message}</p>
-      )}
-      {errors.longitude && (
-        <p className="text-red-500 text-xs mt-1">{errors.longitude.message}</p>
-      )}
+      {errors.latitude && <p className="text-red-500 text-xs mt-1">{errors.latitude.message}</p>}
+      {errors.longitude && <p className="text-red-500 text-xs mt-1">{errors.longitude.message}</p>}
     </div>
   );
 }

@@ -1,19 +1,9 @@
 import React, { FC } from "react";
 import Image, { StaticImageData } from "next/image";
 import { FaStar, FaBed, FaBath, FaUser } from "react-icons/fa";
+import { PropertyType } from "@/components/types/property";
 
-export type PropertyType = {
-  title: string;
-  image: StaticImageData;
-  rating: number;
-  type: string;
-  guests: number;
-  bedrooms: number;
-  bathrooms: number;
-  price: number;
-  featured: boolean;
-  verified: boolean;
-};
+
 
 type PropertyCardProps = {
   property: PropertyType;
